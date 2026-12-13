@@ -8,11 +8,7 @@
 
 EcoCapacity helps visitors compare conditions at 15 demonstration destinations in Goa, plan a visit within available capacity and understand why another destination might be more suitable. Residents can report local problems and follow the response through to resolution.
 
-**K. M. Varsha** · Frigga Cloud Software Developer Internship technical assessment · MERN prototype
-
-[Run locally](#run-locally-on-windows) · [Screenshots](#application-screenshots) · [Test results](#verification) · [Code0 experience](#development-with-code0)
-
-![EcoCapacity homepage with destination search and coastal illustration](screenshots/01%20Home%20page.png)
+**K. M. Varsha** 
 
 ## Problem and objectives
 
@@ -34,7 +30,7 @@ Anyone can use **Explore Goa**, **Crowd Monitor** and **Alternatives**. Filter b
 | Administrator | Sign in with a provisioned account, manage destinations and slot limits, enter observations, monitor reservations and review reports. |
 | Community member | Register, report a problem at a destination, follow its status, read the administrator’s resolution note and confirm the outcome. |
 
-An administrator can reject a submitted report or verify it and later mark it resolved. Only the original reporter can confirm a resolution. See the [walkthrough](user-guide.md).
+An administrator can reject a submitted report or verify it and later mark it resolved. Only the original reporter can confirm a resolution.
 
 ## Application screenshots
 
