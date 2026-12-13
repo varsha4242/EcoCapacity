@@ -1,0 +1,32 @@
+node_modules/
+dist/
+coverage/
+.env
+.env.*
+!.env.example
+*.log
+
+.npm-cache/
+*.pem
+*.key
+*.pfx
+uploads/
+exports/
+*.bson
+*.dump
+.code0/
+*.tmp
+*.temp
+*.bak
+*.p12
+*.mongodump
+*.archive
+dump/
+
+# Local sign-in capture with populated account fields
+/screenshots/login page.png
+*.local.log
+*.swp
+*~
+Thumbs.db
+.DS_Store

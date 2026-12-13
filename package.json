@@ -1,0 +1,42 @@
+{
+  "name": "ecocapacity",
+  "private": true,
+  "type": "module",
+  "author": "K. M. Varsha",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "storage": "node scripts/storage.js",
+    "dev": "node scripts/dev.js",
+    "start": "node server/index.js",
+    "seed": "node scripts/seed.js",
+    "demo:refresh": "node scripts/refresh-demo.js",
+    "lint": "eslint .",
+    "test": "vitest run tests/unit tests/ui",
+    "test:integration": "vitest run tests/integration --no-file-parallelism --testTimeout=30000",
+    "build": "vite build --configLoader native"
+  },
+  "dependencies": {
+    "express": "^5.1.0",
+    "mongoose": "^9.0.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "jsonwebtoken": "^9.0.2",
+    "helmet": "^8.1.0",
+    "express-rate-limit": "^8.2.0",
+    "cookie-parser": "^1.4.7",
+    "zod": "^4.1.0"
+  },
+  "devDependencies": {
+    "vite": "^8.0.0",
+    "vitest": "^4.1.0",
+    "eslint": "^9.39.0",
+    "@eslint/js": "^9.39.0",
+    "globals": "^17.0.0",
+    "@testing-library/react": "^16.3.0",
+    "@testing-library/dom": "^10.4.0",
+    "jsdom": "^29.0.0",
+    "eslint-plugin-react": "^7.37.5"
+  }
+}

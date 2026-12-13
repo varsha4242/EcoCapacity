@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EcoCapacity browser checks</title>
+<style>
+body{font:16px/1.5 system-ui;color:#123e36;background:#eff8f5;margin:1.5rem}
+main{max-width:72rem;margin:auto}h1{line-height:1.1}
+button{padding:.7rem 1rem;background:#075f53;color:white;border:0;border-radius:.5rem}
+pre{background:white;padding:1rem;white-space:pre-wrap;overflow-wrap:anywhere}
+section{overflow:auto;border:1px solid #acc9c4}iframe{display:block;border:0;height:850px}
+</style>
+<main>
+<h1>EcoCapacity browser checks</h1>
+<p>Checks the live Alternatives page without submitting a booking. The preview can scroll independently. Keep this tab visible until the report finishes.</p>
+<button id="run">Run again</button>
+<pre id="report" aria-live="polite"></pre>
+<section><iframe title="Live EcoCapacity preview" src="/#suggest" width="1440"></iframe></section>
+</main>
+<script>
+(() => {
+'use strict'
+const frame=document.querySelector('iframe')
+const report=document.querySelector('#report')
+const button=document.querySelector('#run')
+const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms))
+const log=line=>{ report.textContent+=line+'\n' }
+function check(ok,label){if(!ok)throw Error(label)}
+const find=s=>frame.contentDocument.querySelector(s)
+async function until(test,label){
+  const start=Date.now()
+  while(!test()){
+    check(Date.now()-start<60000,'Timed out waiting for '+label)
+    await pause(150)
+  }
+}
+function change(el,value){
+  Object.getOwnPropertyDescriptor(Object.getPrototypeOf(el),'value').set.call(el,String(value))
+  el.dispatchEvent(new frame.contentWindow.Event('change',{bubbles:true}))
+  check(el.value===String(value),'Field did not accept '+value)
+}
+async function run(){
+  button.disabled=true
+  report.textContent=''
+  try{
+    await until(()=>find('.discover .match')||find('.discover .empty')||find('main [role=alert]'),'recommendations')
+    check(!find('main [role=alert]'),'Check the application error in the preview')
+    const form=find('.discover form')
+    const date=form.querySelector('[type=date]')
+    const party=form.querySelector('[type=number]')
+    const [category,district,preference]=form.querySelectorAll('select')
+    form.querySelector('.quiet').click()
+    await pause(250)
+    const initial=date.value
+    check(initial && initial>=date.min,'No eligible default day. Check freshness and inventory.')
+    change(category,'Beach')
+    change(party,2)
+    form.requestSubmit()
+    const query=new URLSearchParams({detailed:'true',date:initial,partySize:'2',requiredCategory:'Beach'})
+    const response=await fetch('/api/recommendations?'+query)
+    check(response.ok,'Recommendations HTTP '+response.status)
+    const data=await response.json()
+    check(data.items?.length,'No eligible beaches on '+initial)
+    const names=()=>[...frame.contentDocument.querySelectorAll('.match h3')].map(el=>el.textContent)
+    await until(()=>JSON.stringify(names())===JSON.stringify(data.items.map(r=>r.name)) && find('.discover [role=status]')?.textContent.includes('2 visitors'),'matching cards and party')
+    log(initial+' IST · '+data.total+' beaches for two · cards agree with API')
+    let passed=0
+    // Cards need more horizontal space than form fields at 1024px.
+    for(const [width,columns,cards] of [[1440,3,3],[1280,3,3],[1024,3,2],[768,2,2],[390,1,1],[360,1,1]]){
+      frame.width=String(width)
+      await pause(300)
+      const doc=frame.contentDocument
+      const win=frame.contentWindow
+      const menu=find('.menu')
+      const fits=()=>doc.documentElement.scrollWidth<=doc.documentElement.clientWidth+1
+      try{
+        check(win.innerWidth===width,'preview width mismatch')
+        check(fits(),'horizontal page overflow')
+        check(win.getComputedStyle(form).gridTemplateColumns.split(' ').length===columns,'filter columns')
+        check(win.getComputedStyle(find('.discover .grid')).gridTemplateColumns.split(' ').length===cards,'card columns')
+        const fields=[...form.querySelectorAll('input,select')]
+        check(Math.max(...fields.map(e=>e.offsetWidth))-Math.min(...fields.map(e=>e.offsetWidth))<=1,'unequal field widths')
+        check(new Set(fields.map(e=>e.offsetHeight)).size===1,'unequal field heights')
+        if(menu.offsetWidth){menu.click();await pause(100)}
+        check(find('nav a')?.offsetWidth && fits(),'navigation unavailable or overflowing')
+        for(const el of doc.querySelectorAll('nav a,footer a,.match a,.discover form button')){
+          const rect=el.getBoundingClientRect()
+          check(rect.width>0 && rect.left>=-1 && rect.right<=doc.documentElement.clientWidth+1,'clipped link or control')
+        }
+        if(menu.offsetWidth){
+          menu.dispatchEvent(new win.KeyboardEvent('keydown',{key:'Escape',bubbles:true}))
+          await pause(100)
+          check(menu.getAttribute('aria-expanded')==='false' && doc.activeElement===menu,'Escape/focus')
+        }
+        log('PASS '+width+' px · '+columns+' filter columns, '+cards+' card columns')
+        passed++
+      }catch(error){log('FAIL '+width+' px · '+error.message)}
+      finally{if(menu.getAttribute('aria-expanded')==='true')menu.click()}
+    }
+    const large=Math.max(...data.items.map(row=>row.slot.seats))+1
+    change(party,Math.max(201,large))
+    form.requestSubmit()
+    await until(()=>find('.discover .empty'),'oversized group exclusion')
+    find('.discover .empty button').click()
+    check(frame.contentDocument.activeElement===date,'Change date focus')
+    form.querySelector('.quiet').click()
+    await pause(200)
+    check(date.value===initial && party.value==='1' && !category.value && !district.value && !preference.value,'Reset values')
+    log('PASS empty state, date focus and Reset')
+    log('Finished · '+passed+'/6 widths passed. Check the native date picker and role workflows separately.')
+  }catch(error){log('INCOMPLETE · '+error.message)}
+  finally{button.disabled=false}
+}
+button.onclick=run
+run()
+})()
+</script>
+</html>
