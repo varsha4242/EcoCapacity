@@ -100,7 +100,7 @@ The Baga planning form can show **200 seats available** alongside **20 estimated
 
 On standalone MongoDB, the slot and its reservation ledger share one document. A single guarded update checks slot status, start time, capacity, idempotency key and ledger space before appending the entry and incrementing the reserved count. A matching retry returns the original result. Cancellation checks the owner and active entry before restoring its quantity once. Cancelled entries remain in the **2,000-entry limit** so their keys cannot be reused.
 
-## MERN architecture
+## architecture
 
 | Layer | Implementation |
 | --- | --- |
@@ -228,7 +228,7 @@ K. M. Varsha used CodeZero (Code0) in VS Code with Codex. The four activities be
 - Updates to several documents can require reconciliation after interruption. A slot with a full ledger cannot accept new bookings even after cancellations.
 - Browser screenshots capture selected views. They cannot establish that every role and screen size has passed acceptance.
 
-See [limitations](limitations.md), the [interview and demonstration guide](INTERVIEW_GUIDE.md) and the [submission checklist](SUBMISSION.md).
+
 
 ## Future enhancements
 
@@ -236,5 +236,5 @@ Interactive maps, verified business accounts and group reservations, notificatio
 
 ## Developer
 
-**K. M. Varsha** · Frigga Cloud Software Developer Internship assessment
+**K. M. Varsha** 
 [EcoCapacity repository](https://github.com/varsha4242/EcoCapacity)
